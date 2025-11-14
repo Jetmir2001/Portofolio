@@ -1,0 +1,565 @@
+ <!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>YourName — Professional Portfolio</title>
+
+  <!-- Tailwind (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- DaisyUI -->
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" />
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+  <style>
+    :root{
+      --glass: rgba(255,255,255,0.06);
+      --glass-2: rgba(255,255,255,0.04);
+    }
+    html,body { height:100%; font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+    /* Masculine premium gradient: deep navy -> indigo -> slate/teal */
+    body {
+      background: linear-gradient(135deg, #071429 0%, #0f1b3d 35%, #15324a 65%, #0e6b63 100%);
+      color: #e6eef6;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* Floating shapes */
+    .float-slow { animation: float-slow 12s ease-in-out infinite; }
+    .float-slower { animation: float-slow 18s ease-in-out infinite; }
+    @keyframes float-slow {
+      0% { transform: translateY(0) translateX(0); }
+      50% { transform: translateY(-36px) translateX(28px) rotate(4deg); }
+      100% { transform: translateY(0) translateX(0); }
+    }
+
+    /* 3D tilt helper */
+    .tilt {
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 250ms cubic-bezier(.2,.9,.2,1);
+    }
+
+    /* subtle glass cards */
+    .glass {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.06);
+      backdrop-filter: blur(8px);
+    }
+
+    /* small responsive tweaks */
+    @media (max-width: 640px){
+      .hero-title { font-size: 2.1rem; }
+    }
+
+    /* floating chat bubble */
+    #chatBubble {
+      transition: transform 200ms ease, box-shadow 200ms ease;
+    }
+  </style>
+</head>
+
+<body id="pageBody" class="relative overflow-x-hidden">
+
+  <!-- Floating background shapes -->
+  <div class="pointer-events-none absolute inset-0 -z-10">
+    <div class="absolute rounded-full bg-gradient-to-tr from-indigo-800/40 via-slate-800/32 to-teal-600/24 w-96 h-96 left-10 top-28 blur-3xl float-slow"></div>
+    <div class="absolute rounded-full bg-gradient-to-tr from-slate-700/20 via-indigo-900/18 w-72 h-72 right-10 bottom-24 blur-2xl float-slower"></div>
+    <div class="absolute text-white/6 text-8xl left-1/3 top-1/4 rotate-12">◼</div>
+  </div>
+
+  <!-- Topbar / Navbar -->
+  <header class="fixed w-full z-40 top-0 left-0">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between glass">
+      <a href="#home" class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-indigo-700 to-teal-500 flex items-center justify-center shadow-md">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M12 6v6l4 2"/></svg>
+        </div>
+        <span class="font-semibold text-lg tracking-tight">Jetmir</span>
+      </a>
+
+      <nav class="hidden md:flex gap-8 items-center text-sm">
+        <a href="#home" class="hover:text-amber-400 transition">Home</a>
+        <a href="#about" class="hover:text-amber-400 transition">About</a>
+        <a href="#skills" class="hover:text-amber-400 transition">Skills</a>
+        <a href="#projects" class="hover:text-amber-400 transition">Projects</a>
+        <a href="#blog" class="hover:text-amber-400 transition">Blog</a>
+        <a href="#testimonials" class="hover:text-amber-400 transition">Testimonials</a>
+        <a href="#contact" class="btn btn-sm bg-amber-500 text-slate-900 border-none hover:scale-[1.02]">Contact</a>
+      </nav>
+
+      <!-- mobile menu -->
+      <div class="md:hidden flex items-center gap-3">
+        <button id="mobileToggle" class="btn btn-ghost btn-circle text-white/90">☰</button>
+      </div>
+    </div>
+
+    <!-- mobile nav panel -->
+    <div id="mobileMenu" class="hidden md:hidden bg-slate-900/60 backdrop-blur-md">
+      <div class="max-w-6xl mx-auto px-6 py-4 flex flex-col gap-3">
+        <a href="#home" class="py-2">Home</a>
+        <a href="#projects" class="py-2">Projects</a>
+        <a href="#blog" class="py-2">Blog</a>
+        <a href="#contact" class="py-2">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- THE PAGE (SPA-like single file) -->
+  <main class="pt-28">
+
+    <!-- HERO -->
+    <section id="home" class="min-h-[78vh] flex items-center">
+      <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-8 items-center">
+        <div class="space-y-6">
+          <h1 class="hero-title text-5xl md:text-6xl font-extrabold leading-tight">
+            Hi — I'm <span class="text-amber-400">Jetmir Balaj</span>
+          </h1>
+          <p class="text-lg text-slate-200/90 max-w-2xl">
+            I design and build premium web experiences: fast, animated, and driven by design. I work with modern tools — JavaScript, React, Tailwind, and animation systems — to craft interfaces users love.
+          </p>
+
+          <div class="flex flex-wrap gap-4 items-center mt-4">
+            <a href="#about" class="btn btn-lg bg-amber-400 text-slate-900 border-none shadow-md hover:scale-[1.03]">MORE</a>
+
+           
+          
+
+          <div class="mt-6 grid grid-cols-3 gap-4 max-w-sm">
+            <div class="text-center">
+              <div class="text-2xl font-bold">1+ self taught</div>
+              <div class="text-sm text-slate-300">Years Experience</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold">3+</div>
+              <div class="text-sm text-slate-300">Projects</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold">6 months</div>
+              <div class="text-sm text-slate-300">Bootcamp</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- hero visual / card -->
+        <div class="relative">
+          <div class="glass rounded-2xl p-4 shadow-2xl tilt" id="heroCard">
+            <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1200&q=80" alt="work sample"
+              class="w-full h-64 object-cover rounded-lg shadow-md" />
+            <div class="mt-4 flex justify-between items-center">
+              <div>
+                <h3 class="text-lg font-semibold">Featured Project</h3>
+                <p class="text-sm text-slate-200/80">E-commerce UI with advanced interactions</p>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-slate-300">React • Tailwind</div>
+                <div class="mt-2 text-sm font-medium text-amber-300">Live</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- subtle badges floating -->
+          <div class="absolute -left-8 -top-6 w-24 h-24 rounded-full bg-gradient-to-br from-indigo-800 to-teal-600/40 blur-xl opacity-80 float-slow"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="py-20">
+      <div class="max-w-4xl mx-auto px-6 glass rounded-xl p-10">
+        <div class="grid md:grid-cols-2 gap-6 items-center">
+          <div>
+            <h2 class="text-3xl font-bold">About Me</h2>
+            <p class="mt-4 text-slate-200/90">
+              I focus on building scalable frontends with well-crafted UI and motion. I enjoy mentoring teams, writing clean code,
+              and turning product problems into delightful experiences.
+            </p>
+
+            <ul class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <li class="text-sm">✔ UI Design Systems</li>
+              <li class="text-sm">✔ Performance-first Applications</li>
+              <li class="text-sm">✔ Cross-browser & Accessibility</li>
+              <li class="text-sm">✔ Animation & Micro-interactions</li>
+            </ul>
+          </div>
+
+          <div class="space-y-4">
+            <div class="glass p-4 rounded-lg">
+              <h4 class="font-semibold">Tech</h4>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <span class="px-3 py-1 rounded bg-white/5 text-xs">JavaScript</span>
+                <span class="px-3 py-1 rounded bg-white/5 text-xs">HTML</span>
+                <span class="px-3 py-1 rounded bg-white/5 text-xs">Tailwind</span>
+                <span class="px-3 py-1 rounded bg-white/5 text-xs">CSS</span>
+                <span class="px-3 py-1 rounded bg-white/5 text-xs">WORDPRESS</span>
+              </div>
+            </div>
+
+            <div class="glass p-4 rounded-lg">
+              <h4 class="font-semibold">What I do</h4>
+              <p class="mt-2 text-sm text-slate-300">Design systems, performance optimization, interactive UI, animation systems.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+   <section id="skills" class="py-20 bg-slate-900">
+  <div class="max-w-7xl mx-auto px-6">
+    <h2 class="text-4xl font-extrabold text-white mb-12 text-center">My Skills</h2>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+
+      <!-- HTML -->
+      <div class="flex flex-col items-center justify-center bg-slate-800/50 rounded-2xl p-6 shadow-lg hover:scale-105 transition-transform">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" 
+             alt="HTML" class="w-16 h-16 mb-4">
+        <h3 class="text-white font-bold text-lg">HTML</h3>
+      </div>
+
+      <!-- CSS -->
+      <div class="flex flex-col items-center justify-center bg-slate-800/50 rounded-2xl p-6 shadow-lg hover:scale-105 transition-transform">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" 
+             alt="CSS" class="w-16 h-16 mb-4">
+        <h3 class="text-white font-bold text-lg">CSS</h3>
+      </div>
+
+      <!-- JavaScript -->
+      <div class="flex flex-col items-center justify-center bg-slate-800/50 rounded-2xl p-6 shadow-lg hover:scale-105 transition-transform">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" 
+             alt="JavaScript" class="w-16 h-16 mb-4">
+        <h3 class="text-white font-bold text-lg">JavaScript</h3>
+      </div>
+
+      <!-- WordPress -->
+      <div class="flex flex-col items-center justify-center bg-slate-800/50 rounded-2xl p-6 shadow-lg hover:scale-105 transition-transform">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/wordpress/wordpress-plain.svg" 
+             alt="WordPress" class="w-16 h-16 mb-4">
+        <h3 class="text-white font-bold text-lg">WordPress</h3>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+    <!-- PROJECTS (Dedicated section / SPA-like page) -->
+  
+
+
+
+    <!-- BLOG -->
+    <section id="blog" class="py-20">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-2xl font-bold">Latest Posts</h2>
+          <a href="#blog" class="text-sm text-amber-400">View all</a>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <!-- Blog card -->
+          <article class="glass rounded-xl p-5 hover:scale-[1.02] transition tilt blog-card" data-post='{"title":"Optimizing React Renders","content":"Short excerpt..."}'>
+            <h3 class="font-semibold">Optimizing React Renders</h3>
+            <p class="text-sm text-slate-300 mt-2">Tips & patterns to minimize re-renders and boost perf.</p>
+            <button class="mt-4 btn btn-xs" onclick="openBlogModal(this)">Read</button>
+          </article>
+
+          <article class="glass rounded-xl p-5 hover:scale-[1.02] transition tilt blog-card" data-post='{"title":"Design Systems 101","content":"Short excerpt..."}'>
+            <h3 class="font-semibold">Design Systems 101</h3>
+            <p class="text-sm text-slate-300 mt-2">How to create a scalable UI library for teams.</p>
+            <button class="mt-4 btn btn-xs" onclick="openBlogModal(this)">Read</button>
+          </article>
+
+          <article class="glass rounded-xl p-5 hover:scale-[1.02] transition tilt blog-card" data-post='{"title":"Animation that sells","content":"Short excerpt..."}'>
+            <h3 class="font-semibold">Animation that sells</h3>
+            <p class="text-sm text-slate-300 mt-2">Principles for adding motion that improves UX.</p>
+            <button class="mt-4 btn btn-xs" onclick="openBlogModal(this)">Read</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    
+
+    <!-- CONTACT -->
+<section id="contact" class="py-20">
+  <div class="max-w-3xl mx-auto px-6 glass rounded-xl p-8">
+    <h2 class="text-2xl font-bold mb-4 text-white">Get in touch</h2>
+
+    <form id="contactForm" class="grid gap-4">
+      <input name="name" required placeholder="Your name" class="input input-bordered" />
+      <input name="email" type="email" required placeholder="Email" class="input input-bordered" />
+      <textarea name="message" required placeholder="Message" class="textarea textarea-bordered"></textarea>
+
+      <div class="flex gap-3">
+        <button type="submit" class="btn bg-amber-400 text-slate-900 border-none">Send message</button>
+        <button type="button" id="openChatAlt" class="btn btn-ghost text-white">Chat</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="py-8">
+    <div class="max-w-6xl mx-auto px-6 text-center text-slate-300">
+      © <span id="year"></span> Your Name • Built with care • <span class="text-amber-400">Available for freelance</span>
+    </div>
+  </footer>
+
+  <!-- CHAT / CONTACT FLOATING BUBBLE -->
+  <button id="chatBubble" aria-label="Chat" class="fixed bottom-8 right-8 z-50 w-16 h-16 rounded-full shadow-2xl flex items-center justify-center glass"
+          title="Quick chat">
+    <span class="text-xl">💬</span>
+  </button>
+
+  <!-- MODALS (project/blog/contact) -->
+  <div id="modalBackdrop" class="fixed inset-0 bg-black/60 hidden z-50 items-center justify-center">
+    <div id="modalCard" class="max-w-3xl w-full glass rounded-xl p-6 mx-4">
+      <button id="closeModal" class="float-right btn btn-ghost btn-sm">✕</button>
+      <div id="modalContent" class="mt-4"></div>
+    </div>
+  </div>
+
+  <!-- INLINE JS (modular, commented) -->
+  <script>
+    /* ====== Utilities & Initialization ====== */
+    gsap.registerPlugin(ScrollTrigger);
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // references
+    const mobileToggle = document.getElementById('mobileToggle');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const downloadBtn = document.getElementById('downloadCV');
+    const chatBubble = document.getElementById('chatBubble');
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalContent = document.getElementById('modalContent');
+    const closeModal = document.getElementById('closeModal');
+
+    // mobile toggle
+    mobileToggle?.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    /* ====== GSAP: Entrance & Scroll Animations ====== */
+    gsap.from(".hero-title", { opacity: 0, y: 30, duration: 1.1, ease: "power3.out" });
+    gsap.from("#heroCard", { opacity: 0, x: 40, duration: 1.1, delay: .2, ease: "power3.out" });
+    gsap.utils.toArray("section").forEach((sec, i) => {
+      gsap.from(sec, {
+        scrollTrigger: { trigger: sec, start: "top 85%" },
+        opacity: 0,
+        y: 30,
+        duration: 0.9,
+        delay: i*0.06,
+        ease: "power3.out"
+      });
+    });
+
+    /* ====== 3D Tilt Interaction (cards) ====== */
+    function addTiltEffect(selector, intensity = 18) {
+      document.querySelectorAll(selector).forEach(el => {
+        el.addEventListener('mousemove', (e) => {
+          const r = el.getBoundingClientRect();
+          const offsetX = e.clientX - r.left;
+          const offsetY = e.clientY - r.top;
+          const rotateY = ((offsetX - r.width/2) / r.width) * intensity;
+          const rotateX = -((offsetY - r.height/2) / r.height) * intensity;
+          el.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(10px)`;
+        });
+        el.addEventListener('mouseleave', () => el.style.transform = '');
+      });
+    }
+    addTiltEffect('.tilt'); // apply to elements with .tilt
+
+    /* ====== Video Hover (auto play on hover) ====== */
+    document.querySelectorAll('.project-card').forEach(card => {
+      const video = card.querySelector('video');
+      if (!video) return;
+      card.addEventListener('mouseenter', () => {
+        video.currentTime = 0;
+        video.play().catch(()=>{ /* autoplay block fallback */});
+      });
+      card.addEventListener('mouseleave', () => {
+        video.pause();
+      });
+    });
+
+    /* ====== Testimonials Slider (simple) ====== */
+    (function testimonials(){
+      const track = document.getElementById('testimonialTrack');
+      const prev = document.getElementById('prevTest');
+      const next = document.getElementById('nextTest');
+      let idx = 0;
+      const slides = track.children;
+      const total = slides.length;
+      function update(){
+        gsap.to(track, { x: -idx * track.clientWidth, duration: 0.7, ease: "power3.out" });
+      }
+      prev?.addEventListener('click', () => { idx = (idx-1+total)%total; update(); });
+      next?.addEventListener('click', () => { idx = (idx+1)%total; update(); });
+      // autoplay
+      let t = setInterval(()=>{ idx=(idx+1)%total; update(); }, 5000);
+      track.addEventListener('mouseenter', ()=>clearInterval(t));
+      track.addEventListener('mouseleave', ()=> t = setInterval(()=>{ idx=(idx+1)%total; update(); }, 5000));
+      // initial
+      update();
+    })();
+
+    /* ====== Contact / Chat Modal logic ====== */
+    function openModal(html){
+      modalContent.innerHTML = html;
+      modalBackdrop.classList.remove('hidden');
+      modalBackdrop.style.display = 'flex';
+      gsap.from("#modalCard", { scale: 0.96, opacity: 0, duration: 0.25 });
+    }
+    function closeModalFn(){
+      gsap.to("#modalCard", { scale: 0.98, opacity: 0, duration: 0.18, onComplete: ()=>{
+        modalBackdrop.classList.add('hidden');
+        modalBackdrop.style.display = '';
+      }});
+    }
+    closeModal.addEventListener('click', closeModalFn);
+    modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeModalFn(); });
+
+    chatBubble.addEventListener('click', () => {
+      openModal(`<h3 class="text-xl font-bold">Quick Chat</h3>
+        <p class="mt-2 text-slate-300">Send a message and I'll reply ASAP.</p>
+        <form id="chatForm" class="mt-4 grid gap-3">
+          <input name="name" required placeholder="Your name" class="input input-bordered" />
+          <input name="email" type="email" required placeholder="Email" class="input input-bordered" />
+          <textarea name="message" required placeholder="Message" class="textarea textarea-bordered"></textarea>
+          <div class="flex gap-3">
+            <button type="submit" class="btn bg-amber-400 text-slate-900 border-none">Send</button>
+            <button type="button" class="btn btn-ghost" onclick="closeModalFn()">Cancel</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('chatForm').addEventListener('submit',(ev)=>{
+        ev.preventDefault();
+        // here you'd forward message to email or server — for demo show success
+        modalContent.innerHTML = `<div class="text-center"><h3 class="text-lg font-semibold">Thanks — message sent!</h3>
+          <p class="mt-3 text-slate-300">I'll reach out to you soon.</p></div>`;
+        setTimeout(closeModalFn, 1600);
+      });
+    });
+
+    // open contact via other buttons
+    document.getElementById('openChat')?.addEventListener('click', () => chatBubble.click());
+    document.getElementById('openChatAlt')?.addEventListener('click', () => chatBubble.click());
+
+    /* ====== Download CV (generates sample file or downloads existing assets/YourName_CV.pdf) ====== */
+    downloadBtn.addEventListener('click', async () => {
+      // try to download existing file first (user local/hosting)
+      const existingUrl = 'assets/YourName_CV.pdf';
+      try {
+        const resp = await fetch(existingUrl, { method: 'HEAD' });
+        if (resp.ok) {
+          // animate button feedback
+          downloadBtn.classList.add('loading');
+          setTimeout(()=>{ downloadBtn.classList.remove('loading'); window.open(existingUrl, '_blank'); }, 600);
+          return;
+        }
+      } catch(err) {
+        // fall through and create demo CV
+      }
+
+      // create a sample CV client-side and trigger download
+      const sample = `
+        YOUR NAME
+        Frontend Engineer
+        -----------------------
+        Summary:
+        Experienced frontend developer...
+        Skills: JavaScript, React, Tailwind, GSAP
+        Projects: Project One, Project Two
+        Contact: your@email.com
+      `.trim();
+
+      const blob = new Blob([sample], { type: 'application/pdf' }); // pretend PDF, but it's plain text in a PDF mime
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'YourName_CV.pdf';
+      document.body.appendChild(a); a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      // small animated confirmation
+      gsap.fromTo(downloadBtn, { scale: 1 }, { scale: 1.03, duration: 0.12, yoyo: true, repeat: 1 });
+    });
+
+    /* ====== Blog modal handler ====== */
+    window.openBlogModal = function(el){
+      const data = el.closest('.blog-card').dataset.post;
+      const post = JSON.parse(data);
+      openModal(`<h3 class="text-xl font-bold">${post.title}</h3>
+        <p class="mt-3 text-slate-300">${post.content}</p>
+        <div class="mt-6 text-right"><button class="btn btn-ghost" onclick="closeModalFn()">Close</button></div>`);
+    }
+
+    /* ====== Contact form submission (demo) ====== */
+    document.getElementById("contactForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+
+  const name = this.name.value.trim();
+  const email = this.email.value.trim();
+  const message = this.message.value.trim();
+
+  const mailtoLink =
+    `mailto:jetmirbalaj39@gmail.com?subject=Message%20from%20${encodeURIComponent(name)}&body=` +
+    encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
+
+  window.location.href = mailtoLink;
+});
+
+
+// Chat button → WhatsApp
+document.getElementById("openChatAlt").addEventListener("click", () => {
+  window.open("https://wa.me/38349245129", "_blank"); // change to your number
+});
+
+
+    /* ====== Light / Dark toggle (polished) ====== */
+    // We'll keep the masculine dark as default. Provide a soft light switch for clients.
+    (function themeToggle(){
+      const toggle = document.createElement('button');
+      toggle.className = 'fixed top-5 left-5 z-50 btn btn-sm glass';
+      toggle.innerHTML = '🌗';
+      document.body.appendChild(toggle);
+      toggle.addEventListener('click', () => {
+        const isLight = document.body.classList.toggle('light-mode');
+        if(isLight){
+          // light theme style (subtle)
+          document.body.style.background = 'linear-gradient(135deg,#e6eef6 0%, #c9d8e8 40%, #cbe7e4 100%)';
+          document.body.style.color = '#0b1220';
+          toggle.classList.add('btn-active');
+        } else {
+          // revert to original masculine dark
+          document.body.style.background = '';
+          document.body.style.color = '#e6eef6';
+          toggle.classList.remove('btn-active');
+        }
+      });
+    })();
+
+    /* ====== Accessibility: keyboard closes modal on Esc ====== */
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modalBackdrop.classList.contains('hidden')) closeModalFn();
+    });
+
+    /* ====== polish: small entrance shine on hero button ====== */
+    gsap.fromTo('.btn.bg-amber-400', { scale: .98, boxShadow: '0 6px 18px rgba(255, 190, 70, 0.06)' }, { scale: 1, boxShadow: '0 12px 30px rgba(255, 190, 70, 0.12)', duration: 1.2, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+
+  </script>
+</body>
+</html>
